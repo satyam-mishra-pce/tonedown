@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-02-01T00:00:00Z",
+  "title": "Design System: ToneDown Website",
+  "extensions": {
+    "colorMeta": {
+      "signal-coral": {
+        "role": "primary",
+        "displayName": "Signal Coral",
+        "canonical": "#ff6b57",
+        "tonalRamp": [
+          "#3d0f09",
+          "#6e1c12",
+          "#a3301f",
+          "#d84a36",
+          "#ff6b57",
+          "#ff8f7f",
+          "#ffb8ad",
+          "#ffe4df"
+        ]
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Theatre Black",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "#000000",
+          "#111113",
+          "#1d1d1f",
+          "#2c2c2e",
+          "#6e6e73",
+          "#a1a1a6",
+          "#d2d2d7",
+          "#f5f5f7"
+        ]
+      },
+      "dark-raised": {
+        "role": "neutral",
+        "displayName": "Charcoal Surface",
+        "canonical": "#161617",
+        "tonalRamp": [
+          "#050506",
+          "#0d0d0e",
+          "#161617",
+          "#232325",
+          "#3a3a3e",
+          "#6e6e73",
+          "#d2d2d7",
+          "#f5f5f7"
+        ]
+      },
+      "dark-fg": {
+        "role": "neutral",
+        "displayName": "Cloud White",
+        "canonical": "#f5f5f7",
+        "tonalRamp": [
+          "#1d1d1f",
+          "#3a3a3e",
+          "#6e6e73",
+          "#86868b",
+          "#a1a1a6",
+          "#d2d2d7",
+          "#e8e8ed",
+          "#f5f5f7"
+        ]
+      },
+      "light-bg": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#1d1d1f",
+          "#424245",
+          "#6e6e73",
+          "#86868b",
+          "#a1a1a6",
+          "#d2d2d7",
+          "#f5f5f7",
+          "#ffffff"
+        ]
+      },
+      "light-fg": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1d1d1f",
+        "tonalRamp": [
+          "#000000",
+          "#1d1d1f",
+          "#424245",
+          "#6e6e73",
+          "#86868b",
+          "#a1a1a6",
+          "#d2d2d7",
+          "#f5f5f7"
+        ]
+      },
+      "desk-glow": {
+        "role": "neutral",
+        "displayName": "Desk Glow",
+        "canonical": "#2c2563"
+      },
+      "desk-night": {
+        "role": "neutral",
+        "displayName": "Desk Night",
+        "canonical": "#120f2b"
+      },
+      "desk-black": {
+        "role": "neutral",
+        "displayName": "Desk Black",
+        "canonical": "#07060f"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero and closing headlines."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Chapter headings and explanatory claims."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Product explanation and supporting copy."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-mark",
+        "value": "0 18px 44px -14px rgb(0 0 0 / 0.38), 0 6px 14px -6px rgb(0 0 0 / 0.22)",
+        "purpose": "Ambient lift for the closing brand mark."
+      },
+      {
+        "name": "transient-surface",
+        "value": "0 18px 40px -18px rgb(0 0 0 / 0.22), 0 4px 12px -6px rgb(0 0 0 / 0.08)",
+        "purpose": "Soft lift for menus, sticky screens, and transient UI."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Shared arrival, state, and translation easing."
+      },
+      {
+        "name": "unblur-arrival",
+        "value": "opacity + translateY + filter: blur",
+        "purpose": "Authored entrance language for hero and revealed content."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1068px"
+      },
+      {
+        "name": "mobile",
+        "value": "734px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary download or donation action.",
+      "html": "<button class=\"ds-btn-primary\">Download for Mac</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 22px; border:0; border-radius:999px; background:#f5f5f7; color:#000; font:500 17px Geist,-apple-system,sans-serif; cursor:pointer; transition:background-color .2s,transform .25s cubic-bezier(.16,1,.3,1); } .ds-btn-primary:hover { background:#fff; } .ds-btn-primary:active { transform:scale(.97); } .ds-btn-primary:focus-visible { outline:2px solid #f5f5f7; outline-offset:3px; }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis navigation or secondary action.",
+      "html": "<button class=\"ds-btn-quiet\">See how it works</button>",
+      "css": ".ds-btn-quiet { display:inline-flex; align-items:center; justify-content:center; height:44px; padding:0 22px; border:0; border-radius:999px; background:transparent; color:#f5f5f7; font:500 17px Geist,-apple-system,sans-serif; cursor:pointer; transition:background-color .2s; } .ds-btn-quiet:hover { background:rgb(255 255 255 / .08); } .ds-btn-quiet:focus-visible { outline:2px solid #f5f5f7; outline-offset:3px; }"
+    },
+    {
+      "name": "Raised Tile",
+      "kind": "card",
+      "refersTo": "raised-tile",
+      "description": "Borderless tonal container for a product demonstration.",
+      "html": "<article class=\"ds-tile\"><strong>Every app</strong><p>Browsers, music, podcasts and games.</p></article>",
+      "css": ".ds-tile { min-height:220px; padding:36px; border-radius:32px; background:#161617; color:#f5f5f7; font:17px/1.47 Geist,-apple-system,sans-serif; } .ds-tile strong { display:block; font-size:28px; line-height:1.1; font-weight:600; } .ds-tile p { margin-top:20px; color:#86868b; }"
+    },
+    {
+      "name": "Rounded Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Borderless field used to add a custom word.",
+      "html": "<input class=\"ds-field\" placeholder=\"Add a word or phrase\" />",
+      "css": ".ds-field { width:100%; height:44px; padding:0 18px; border:0; border-radius:999px; background:#fff; color:#1d1d1f; font:400 16px Geist,-apple-system,sans-serif; outline:0; } .ds-field::placeholder { color:#6e6e73; } .ds-field:focus-visible { outline:2px solid #1d1d1f; outline-offset:0; }"
+    },
+    {
+      "name": "Delay Line Stage",
+      "kind": "custom",
+      "refersTo": "raised-tile",
+      "description": "Signature waveform stage showing listening, marking, and playing heads.",
+      "html": "<figure class=\"ds-stage\"><div class=\"ds-wave\" aria-label=\"Delay line illustration\"></div><figcaption>2 s head start</figcaption></figure>",
+      "css": ".ds-stage { padding:16px; border-radius:32px; background:#161617; color:#f5f5f7; } .ds-wave { height:150px; border-radius:20px; background:linear-gradient(90deg,transparent 0 39%,rgb(255 255 255 / .06) 39% 96%,transparent 96%); position:relative; } .ds-wave::after { content:''; position:absolute; left:40%; top:18px; bottom:18px; width:3px; border-radius:2px; background:#f5f5f7; box-shadow:calc(56vw - 100%) 0 0 #f5f5f7; } .ds-stage figcaption { margin-top:10px; color:#86868b; font:500 13px Geist,-apple-system,sans-serif; }"
+    },
+    {
+      "name": "Local Navigation",
+      "kind": "nav",
+      "refersTo": "button-quiet",
+      "description": "Fixed chapter-aware navigation with download action.",
+      "html": "<nav class=\"ds-nav\"><strong>ToneDown</strong><a href=\"#how\">How it works</a><button>Download</button></nav>",
+      "css": ".ds-nav { display:flex; align-items:center; gap:24px; height:52px; padding:0 24px; border:0; border-radius:0; background:rgb(22 22 23 / .72); color:#f5f5f7; backdrop-filter:saturate(180%) blur(20px); font:13px Geist,-apple-system,sans-serif; } .ds-nav strong { margin-right:auto; font-size:19px; font-weight:600; } .ds-nav a { color:inherit; opacity:.78; text-decoration:none; } .ds-nav a:hover { opacity:1; } .ds-nav button { height:32px; padding:0 15px; border:0; border-radius:999px; background:#f5f5f7; color:#000; font:500 14px Geist,-apple-system,sans-serif; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Head Start",
+    "overview": "ToneDown's public website is a visual system for the public website in `site/`, not the native macOS app UI. It treats the product's 2-second delay as a visible advantage: sound is flowing, words are being read and marked, and only then do they reach the listener. The page uses Apple product-page grammar\u2014large, tightly set display type, quiet explanatory copy, pill actions, and alternating theatre-black and paper-light chapters\u2014while remaining materially borderless.\n\nDepth is communicated by fill, not outlines. Raised charcoal or white surfaces sit inside larger fields, with a single signal color reserved for caught words, beeps, selected states, and the \"on\" state. Interaction arrives by un-blurring: the authored motion vocabulary combines blur, translation, opacity, and one exponential ease-out curve.",
+    "keyCharacteristics": [
+      "Apple-like, high-contrast display hierarchy with quiet supporting copy.",
+      "Black/white tonal chapters and rounded fill-based surfaces.",
+      "Signal coral is rare and functional: caught words, beeps, and active/on states.",
+      "Borderless controls and containers with one visible focus outline for keyboard access."
+    ],
+    "rules": [
+      {
+        "name": "The One Signal Rule",
+        "body": "Coral is reserved for caught words, beeps, active/on states, and the donation count; it is not a general decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fill-Only Depth Rule",
+        "body": "Surfaces separate by tonal fill. Do not add borders, hairlines, or decorative rings to manufacture hierarchy.",
+        "section": "colors"
+      },
+      {
+        "name": "The Quiet Lead Rule",
+        "body": "Supporting text stays muted; emphasize the product's actual claim with weight and foreground color rather than gradient or ornamental treatment.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-at-Rest Rule",
+        "body": "Most tiles, panels, buttons, and chapters rely on fill alone; elevation is a restrained exception for floating or sticky surfaces.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the neutral black/white chapter rhythm and charcoal/light raised fills to establish depth.",
+      "Do reserve `#ff6b57` for caught words, beeps, active states, and the swear-jar amount.",
+      "Do make the 2-second delay visible through a waveform, heads, marked spans, and honest explanatory copy.",
+      "Do preserve the 1200px maximum, fluid gutters, generous chapter spacing, and responsive single-column collapse.",
+      "Do use rounded pills and concentric radii; use the one 2px focus outline for keyboard visibility.",
+      "Do let motion arrive by un-blurring with the shared cubic-bezier ease and respect reduced-motion preferences."
+    ],
+    "donts": [
+      "Don't add borders, hairlines, decorative rings, gradients in text, or generic outlined-card treatments.",
+      "Don't spread coral across headings, backgrounds, or decoration; it is the intervention signal.",
+      "Don't hide the delay, missed words, English-only scope, or on-device privacy claims behind marketing ornament.",
+      "Don't replace the scroll-scrubbed delay line with a screenshot, generic hero metric, or a grid of icon feature cards.",
+      "Don't use unmasked profanity in demonstrations; the website keeps listed words masked."
+    ]
+  }
+}

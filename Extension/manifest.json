@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "ToneDown",
+  "version": "0.1.0",
+  "description": "Bleeps swearing in web video before you hear it, with no delay. Works with the ToneDown app for Mac.",
+  "minimum_chrome_version": "111",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwCddX9mRJtxTj8Gn+N3J1xxeSXkmvBMslQZnZP0mnkgUVa/H6A2ioAdVGgX9W/AunMEow6tBzOR1IX4xBSVnGNlUwnFuje2F9v3SGIFPyFhqh31sxssqP6YEskEkPtNc5SxSFfhMZZG51KVcdrTFLCiQh09p/6hOX/OS7KIGxw9QwLzYVln9Jl6ENSA3hkEMK24hRnEX2x1CA8fnJW4ZgOjvQQ3BJ0qtevAYVax1oEnUYCGR4RVDkpJ+6/Eha+F1S3Xd4M0a1mPt5/Ak0Q8zg2fJLlytgKB+nomRD3GEq2z3gjRSIIH5Ww/XkRMWaxB1rRUtRv5O7kXb6xDzNOLBlQIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["page.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "action": {
+    "default_title": "ToneDown",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }
+}

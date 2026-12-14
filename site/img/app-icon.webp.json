@@ -1,0 +1,4 @@
+{
+  "prompt": "Origin: the ToneDown app icon, not generated. A 3D model of quotation marks around a coral bar, built in code and rendered with Blender (Cycles), then cut to the macOS icon shape with no margin or drop shadow and converted to WebP with cwebp -q 90. Sources are in the tonedown-icons folder beside this repository (scenes/quote.py, build.mjs); see README.md, \"Icon and glyph sources\".",
+  "createdAt": "2026-12-12T19:06:22.000Z"
+}

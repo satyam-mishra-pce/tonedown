@@ -1,0 +1,10 @@
+.build/
+build/
+*.xcodeproj/xcuserdata/
+.swiftpm/
+.DS_Store
+/dist/
+
+# Design-tool byproducts (landing page work)
+.pi-subagents/
+.impeccable/review/

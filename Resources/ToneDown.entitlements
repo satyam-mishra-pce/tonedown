@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Entitlements for ToneDown.app under the hardened runtime.
+  Each candidate was checked on macOS 27.3 with a hardened build:
+
+  - com.apple.security.automation.apple-events: included. ToneDown asks
+    browsers, Music and Spotify what is playing by running /usr/bin/osascript.
+    Without this entitlement macOS still showed "ToneDown wants to control
+    Safari" and the read worked, but tccd logged that a hardened app needs it
+    for Apple Events, and Apple documents it as required. With it, the same
+    prompts and reads work.
+  - com.apple.security.device.audio-input: not needed. ToneDown never opens a
+    microphone. Process taps use the System Audio Recording permission
+    (kTCCServiceAudioCapture), which has no hardened runtime entitlement; the
+    self-test captured and bleeped audio without it.
+  - ShazamKit needs no entitlement and no provisioning profile, for
+    development or Developer ID signing. It needs the ShazamKit App Service
+    turned on for the App ID dev.tonedown.ToneDown (team 799DAUA66T) in the
+    developer account. Apple's service checks the bundle ID and the team ID
+    in the code signature.
+  - Speech (SpeechAnalyzer), network lookups, the TCC.framework dlopen (an
+    Apple platform library) and launching afplay or osascript need no
+    hardened runtime exception.
+
+  The bridge and the driver are signed without entitlements.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+</dict>
+</plist>
