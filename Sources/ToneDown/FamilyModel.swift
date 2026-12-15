@@ -488,11 +488,39 @@ final class FamilyModel {
         guard isUnlocked, let policy else { return nil }
         let settings = pendingSettings ?? (isLockedAccount ? AppModel.shared.settings : nil)
         return policy.edited(accounts: Array(chosenAccounts), settings: settings,
-                             recordLengths: records.mapValues(\.length), markRead: markNotesRead)
+                             recordLengths: records.mapValues(\.length), markRead: markNotesRead,
+                             licence: LicenceModel.shared.licenceForPolicy)
     }
 
     /// Something changed while unlocked that the Lock button would save.
     var hasUnsavedChanges: Bool { policyToSave != nil }
+
+    /// The unsaved changes alter the lock, and this copy has no licence
+    /// (a build from source, say), so they can't be saved. The parent can
+    /// still lock without saving, read and mark notes, and turn family
+    /// setup off.
+    var changesNeedLicence: Bool {
+        guard let policy, let next = policyToSave else { return false }
+        return policy.changesLock(next) && !LicenceModel.shared.access.canUseFamily
+    }
+
+    static let needsLicenceMessage = "Changes to the lock need a licensed copy of ToneDown, so they can't be saved here."
+
+    /// A licence was just entered in an account that isn't locked while
+    /// family setup is on: save it into the policy now, so the locked
+    /// accounts run as licensed and the parent can make changes from the
+    /// child's account too. Unlocked, the next save takes it along instead.
+    func saveLicence() async {
+        guard !isUnlocked, !isLockedAccount, !working, var next = policy,
+              let licence = LicenceModel.shared.licenceForPolicy else { return }
+        next.licence = licence
+        next.changed = Date()
+        next.changedBy = account
+        if await save(next, prompt: "ToneDown wants to save your Family licence for every account on this Mac.",
+                      action: "Saving the licence") {
+            reload()
+        }
+    }
 
     /// Notes the parent hasn't seen, in any locked account.
     var hasNewNotes: Bool {
@@ -511,6 +539,10 @@ final class FamilyModel {
     func lock() async {
         guard isUnlocked, !working else { return }
         if var next = policyToSave {
+            if changesNeedLicence {
+                error = Self.needsLicenceMessage
+                return
+            }
             if next.accounts.isEmpty {
                 error = "Choose at least one account to lock, or use Turn Off Family Setup."
                 return
@@ -571,8 +603,14 @@ final class FamilyModel {
         refresh()
         let chosen = chosenAccounts.sorted()
         guard AccountCheck.problems(chosen: chosen, accounts: macAccounts).isEmpty, appIsInApplications else { return }
+        let licensing = LicenceModel.shared
+        guard licensing.access.canUseFamily else {
+            error = "Family setup needs a licensed copy of ToneDown."
+            return
+        }
         let policy = FamilyPolicy(accounts: chosen, settings: AppModel.shared.settings,
-                                  expectsDriver: SyncOutput.isInstalled, changedBy: account)
+                                  expectsDriver: SyncOutput.isInstalled, changedBy: account,
+                                  licence: licensing.licence)
         await save(policy, prompt: "ToneDown wants to lock its settings for the accounts you chose.",
                    action: "Locking ToneDown")
         let wasLocked = isLockedAccount

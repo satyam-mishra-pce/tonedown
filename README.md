@@ -187,6 +187,8 @@ make app      # builds and signs build/ToneDown.app
 make run      # builds, then opens it
 ```
 
+A copy you build is a developer build: everything works except Family setup, and it never asks for a licence (see [Licence](#licence)).
+
 `scripts/build-app.sh` signs with the first "Apple Development" identity in your keychain. A stable signature lets macOS remember the audio permission across rebuilds. Set `SIGN_IDENTITY=-` for ad-hoc signing, or pass any identity you like.
 
 Every build uses the hardened runtime, the same as a release, so a missing entitlement shows up while you develop. The script signs the driver in `Contents/PlugIns`, then the bridge, then Sparkle in `Contents/Frameworks` (its Installer and Downloader services, Autoupdate and Updater.app, then the framework), then the app with `Resources/ToneDown.entitlements`. Its only entitlement is `com.apple.security.automation.apple-events`. ToneDown asks browsers and music apps what is playing through `/usr/bin/osascript`. macOS showed the "ToneDown wants to control" prompt even without the entitlement, but tccd logs that a hardened app needs it, so it is there. Process taps use the System Audio Recording permission, which has no hardened runtime entitlement, and ToneDown never opens the microphone. To check the Apple Events path from the signed app: `open -n -W build/ToneDown.app --args --test-apple-events report.txt com.apple.Safari com.apple.Music`.
@@ -217,6 +219,7 @@ You need these first. Run `make release-check` at any time to see which ones are
 3. Where updates are hosted, in `release.conf`: `TONEDOWN_FEED_URL` for the appcast and `TONEDOWN_DOWNLOAD_URL` for the folder the zips go in, both https. Environment variables with the same names override the file. Hosting isn't decided yet, so both are empty, and `release.sh` stops unless you run it with `NO_UPDATES=1`. That builds a copy that has no feed and never checks for updates.
 4. The Sparkle EdDSA private key in the login keychain, under the account `tonedown` (see [Updates](#updates)).
 5. A build number higher than the last release's. Run `scripts/bump-version.sh 1.1` to set the version to 1.1 and raise the build number by one, or `scripts/bump-version.sh` to raise only the build number, and commit the change.
+6. The licence settings in `release.conf`: `TONEDOWN_LICENCE_API`, `TONEDOWN_LICENCE_PRODUCT` and `TONEDOWN_BUY_URL` (see [Licence](#licence)). They point at Dodo's test mode until the Dodo account is verified, and `release.sh` refuses test mode unless you run it with `ALLOW_TEST_LICENCES=1`. Leave all three empty and the release runs as a developer build, without Family setup.
 
 Then release:
 
@@ -269,7 +272,7 @@ ToneDown always writes to the unified log under the subsystem `dev.tonedown`, wh
 
 - **Keep a log** also writes ToneDown's lines to `~/Library/Logs/ToneDown/ToneDown.log`, readable only by your account. At 1 MB the file rolls over to `ToneDown.1.log` and so on, and ToneDown keeps 5 files, so the log never takes more than 5 MB. Turning the switch off deletes the files. The log covers filtering starting and stopping, output devices, the delay, read-ahead and caption or lyric sessions, permission problems, errors, a line about recognition timing once a minute, and update and family setup events.
 - **Include words and titles** adds the words ToneDown heard and the names of what was playing: file names, song titles, video IDs. Without it, a bleeped word is masked the way the menu shows it (`f***`), titles are written as `[hidden]`, and captions aren't logged at all. Turning it off takes the words and titles out of the kept log too.
-- **Save logs…** writes one text file wherever you choose. It has a short header (ToneDown's version, macOS, the Mac model, output devices, the timing mode, which features are on, the audio driver and family setup state), then the kept log, then what this run of ToneDown can still read back from the unified log. Word lists appear only as counts. Unless words and titles are included, the file has none, even ones kept while the switch was on. Read it before you send it.
+- **Save logs…** writes one text file wherever you choose. It has a short header (ToneDown's version, macOS, the Mac model, output devices, the timing mode, which features are on, the audio driver, family setup and the licence's state, never the key), then the kept log, then what this run of ToneDown can still read back from the unified log. Word lists appear only as counts. Unless words and titles are included, the file has none, even ones kept while the switch was on. Read it before you send it.
 
 ToneDown never uploads logs. In a locked account the two switches are part of the locked settings, so only a parent can change them; saving logs still works there, because it only reads. The kept log lives in the child's own Library and isn't a record a parent can rely on: the [notes](#the-notes) are.
 
@@ -287,6 +290,7 @@ Timing              automatic (0.2 s)
 On                  read local files ahead, look up captions and lyrics, keep video in sync, live captions
 Audio driver        installed
 Family setup        off; this account isn't locked
+Licence             licensed
 
 == Kept log ==
 2026-05-01 14:02:10.481 [812] info engine: Engine running on MacBook Pro Speakers
@@ -311,7 +315,7 @@ From an administrator's account, with ToneDown in /Applications:
 
 1. Settings > Family. Choose the child's account or accounts from the Mac's accounts.
 2. If a chosen account is an administrator, ToneDown says so and won't lock until it is a standard account. An administrator could undo the lock. In System Settings > Users & Groups, click the info button next to the account and turn off "Allow this user to administer this computer".
-3. Click "Lock ToneDown…". macOS asks for an administrator's password in its own prompt. The locked accounts get the settings you have in the other tabs at that moment.
+3. Click "Lock ToneDown…". macOS asks for an administrator's password in its own prompt. The locked accounts get the settings you have in the other tabs at that moment. Family setup needs a licensed copy (see [Licence](#licence)).
 4. Log in as the child once, or sit with them, and open ToneDown. System Audio Recording, and the Automation prompts for caption and lyric lookups, belong to each account, so only that account can allow them. Until it does, ToneDown's menu says "Ask a parent to finish setting up ToneDown", and after a minute that goes in the notes.
 
 ### What is locked
@@ -383,6 +387,36 @@ From your own account, the Family tab also shows whether ToneDown is running in 
 - A modified copy of ToneDown. It wouldn't have the audio permission, but it could ignore the lock.
 
 Later work, not in this version: configuration profiles or MDM, Screen Time, telling the parent's phone, and anything on a server.
+
+## Licence
+
+ToneDown is open source, and the official download is sold: $19 once, for up to 5 Macs, Family setup and updates included. [Dodo Payments](https://dodopayments.com) sells it as merchant of record, so the checkout, tax, refunds and the email with the licence key are theirs. The website's Download button asks for the $19 first, and "I'm a developer" points to the developer build on this repository's Releases page instead. `make release-developer` makes that build: no licence settings, named `ToneDown-Developer-<version>.dmg`, with its own update feed under `developer/` so Sparkle never swaps it for the paid build. Attach its DMG to a GitHub release.
+
+There are three kinds of copy (`LicenceAccess` in `Sources/ToneDownKit/Family/Licence.swift`):
+
+| Copy | What works |
+| --- | --- |
+| The official download, no key yet | Nothing filters. The menu, the welcome window and Settings > General ask for the licence key and offer Buy. |
+| The official download with its key | Everything. |
+| The developer build, or a build from source | Everything except Family setup. Settings > General says "Developer build". |
+
+Which kind a copy is comes from its Info.plist. `scripts/release.sh` writes `TDLicenceAPI`, `TDLicenceProduct` and `TDBuyURL` from `release.conf`; `make app` doesn't, so `LicenceConfig` is nil and the copy is a developer build. Anyone can build one, or strip the check out of the source. That's fine, the source is GPL, and the download is for people who'd rather pay than build.
+
+- A child's account locked by Family setup always filters, whatever the licence says. ToneDown never stops protecting a child over a licence.
+- The licence is kept in the account where it was entered, and copied into `policy.json` when a parent locks accounts, so the locked accounts run as licensed and a parent can save changes from the child's account. `policy.json` is readable by every account, so the key is too. Entering a key in your own account while family setup is on asks for an administrator's password once, to copy it into the policy.
+- Another adult account on the same Mac enters the key again, and that counts as another activation.
+- In a copy that can't use Family setup, an existing lock keeps working. Locking accounts and saving changes to a lock need a licensed copy. Reading the notes, locking without saving and turning family setup off don't.
+
+Entering a key sends one request to Dodo Payments' public licence endpoint, `POST https://live.dodopayments.com/licenses/activate`, with the key and a name for the activation: "ToneDown on" and the Mac's model, such as `Mac16,1`, never the computer's name. Nothing else goes with it. No API key ships in the app, because the endpoint doesn't need one. The answer's product ID must match `TDLicenceProduct`. ToneDown doesn't check the key again after that, so a refund doesn't switch off a copy that's already activated. Dodo counts activations, and a key stops activating after 5.
+
+These commands test a key from a terminal with the same code the app uses. Each activation counts towards the 5.
+
+```sh
+.build/debug/tonedown-cli licence activate <key> --api https://test.dodopayments.com --product <pdt_…>
+.build/debug/tonedown-cli licence validate <key> <lki_…> --api https://test.dodopayments.com --product <pdt_…>
+```
+
+To try the paid download's screens in a development build, build it with the test-mode settings: `LICENCE_API=https://test.dodopayments.com LICENCE_PRODUCT=<pdt_…> make app`.
 
 ## Uninstalling
 
@@ -471,7 +505,7 @@ Sources/ToneDownKit/Lookahead  listening ahead of a playhead (files, web video):
 Sources/ToneDownKit/Bridge     socket server for the browser extension, browser host registration
 Sources/ToneDownKit/Family     family setup: policy, tamper record, heartbeat gaps, accounts, root scripts
 Sources/tonedown-bridge  native messaging host: relays the extension's messages to the app
-Sources/tonedown-cli     developer tool (simulate, check, truth, scan, replay, lock-test, simulate-file, lookup, tabs, playing, ...)
+Sources/tonedown-cli     developer tool (simulate, check, truth, scan, replay, lock-test, simulate-file, lookup, tabs, playing, licence, ...)
 Extension/               Chromium extension: page hook, WebAudio gate, service worker, popup
 Driver/                  Core Audio driver for picture sync (C), plus an in-process test harness
 Tests/ToneDownKitTests   unit tests
@@ -526,7 +560,7 @@ The mark is quotation marks around a coral bar. The files in this repository are
 - `Resources/AppIcon.icns` is the app icon, a 3D render. `scripts/build-app.sh` copies it into the app and stops if it is missing. Nothing in this repository can draw it again.
 - `Sources/ToneDown/QuoteGlyph.swift` draws the menu bar glyph and the mark in the menu and the welcome window. It is generated.
 - `Extension/icons/` holds the extension's icons, cut from the app icon.
-- `site/img/app-icon.webp`, `site/favicon-16.png`, `site/favicon-32.png` and `site/apple-touch-icon.png` are the icon for the website. The `glyph` symbol in `site/index.html` holds the same paths as `QuoteGlyph.swift`.
+- `portfolio-nextjs/public/apps/tonedown/img/app-icon.webp`, `portfolio-nextjs/public/apps/tonedown/favicon-16.png`, `portfolio-nextjs/public/apps/tonedown/favicon-32.png` and `portfolio-nextjs/public/apps/tonedown/apple-touch-icon.png` are the icon for the website. The `glyph` symbol in `portfolio-nextjs/public/apps/tonedown/index.html` holds the same paths as `QuoteGlyph.swift`.
 
 The sources live in a folder called `tonedown-icons`, kept beside this repository and not checked in here. Its README says how to rebuild everything:
 
@@ -535,6 +569,8 @@ The sources live in a folder called `tonedown-icons`, kept beside this repositor
 - `node menubar.mjs` writes the glyph as SVG, PDF, PNG and `QuoteGlyph.swift`.
 
 To change the icon or the glyph, change it there, rebuild, and copy the output over the files above.
+
+The swear jar on the website (www.satyx.dev/apps/tonedown, in the portfolio repo), `portfolio-nextjs/public/apps/tonedown/img/jar.webp`, is the exception: its source is in this repository. `scripts/site-jar.py` builds the jar, the lid and the coins in Blender with the icon's porcelain and coral glow, and `scripts/render-site-jar.sh` renders it and writes the WebP. It needs Blender 4.5 or later (it uses the copy in `tonedown-icons/tools/blender` if there is one), ImageMagick and cwebp, and takes about ten minutes.
 
 ### Testing family setup
 

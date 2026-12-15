@@ -129,8 +129,49 @@ private struct GeneralSettings: View {
             .animation(Style.motion, value: model.driverError)
 
             UpdatesSection()
+            LicenceSettingsSection()
         }
         .formStyle(.grouped)
+    }
+}
+
+/// Which of the three kinds of copy this is: licensed, waiting for its key,
+/// or built from source. Hidden in a locked child account.
+private struct LicenceSettingsSection: View {
+    @Bindable private var licensing = LicenceModel.shared
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        if !FamilyModel.shared.isEnforcing {
+            Section("Licence") {
+                switch licensing.access {
+                case .developer:
+                    RowLabel(title: "Developer build",
+                             note: "Built from source. Everything works except Family setup.")
+                case .locked:
+                    LabeledContent {
+                        HStack(spacing: Style.Space.s) {
+                            Button("Enter Licence\u{2026}") {
+                                NSApp.activate()
+                                openWindow(id: LicenceModel.windowID)
+                            }
+                            if licensing.buyURL != nil {
+                                Button("Buy") { licensing.buy() }
+                            }
+                        }
+                    } label: {
+                        RowLabel(title: "No licence yet", note: "ToneDown filters once you enter your key.")
+                    }
+                case .licensed(let licence):
+                    LabeledContent {
+                        Image(systemName: "checkmark.seal.fill").foregroundStyle(.green)
+                    } label: {
+                        RowLabel(title: "Licensed", note: "Key ending \(licence.ending)",
+                                 info: "One licence covers up to 5 Macs.")
+                    }
+                }
+            }
+        }
     }
 }
 

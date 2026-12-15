@@ -6,6 +6,7 @@ import ToneDownKit
 struct FamilySettings: View {
     @Bindable var model: AppModel
     @Bindable var family: FamilyModel
+    @Bindable var licensing = LicenceModel.shared
 
     var body: some View {
         Form {
@@ -37,7 +38,56 @@ struct FamilySettings: View {
         .animation(Style.motion, value: family.markNotesRead)
         .animation(Style.motion, value: family.recordProblem)
         .animation(Style.motion, value: family.problems)
+        .animation(Style.motion, value: licensing.access)
+        .animation(Style.motion, value: family.changesNeedLicence)
         .onAppear { family.refresh() }
+    }
+}
+
+// MARK: - Licence
+
+/// Shown when this copy can't use Family setup: a build from source, or the
+/// official download before its licence is entered. A locked child account
+/// never sees it.
+private struct LicenceSection: View {
+    @Bindable var family: FamilyModel
+    @Bindable var licensing: LicenceModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        let access = licensing.access
+        if !access.canUseFamily && !family.isEnforcing {
+            Section {
+                LabeledContent {
+                    if access == .locked {
+                        HStack(spacing: Style.Space.s) {
+                            Button("Enter Licence\u{2026}") {
+                                NSApp.activate()
+                                openWindow(id: LicenceModel.windowID)
+                            }
+                            if licensing.buyURL != nil {
+                                Button("Buy") { licensing.buy() }
+                            }
+                        }
+                    }
+                } label: {
+                    HStack(spacing: Style.Space.s) {
+                        Image(systemName: access == .developer ? "hammer" : "key")
+                            .foregroundStyle(.secondary)
+                            .frame(width: Style.iconColumn)
+                        RowLabel(title: access == .developer ? "Not in builds from source" : "Needs your licence",
+                                 note: access == .developer
+                                     ? "Family setup comes with the paid download."
+                                     : "Enter the key from your receipt email.",
+                                 info: family.policy == nil ? nil
+                                     : "The lock keeps working as it is. Changing it needs a licensed copy. Reading notes and turning family setup off work without one.")
+                    }
+                }
+            } header: {
+                Text("Licence")
+            }
+            .transition(Style.row)
+        }
     }
 }
 
@@ -86,7 +136,9 @@ private struct SetupSections: View {
     let model: AppModel
     @Bindable var family: FamilyModel
 
-    private var ready: Bool { family.problems.isEmpty && family.appIsInApplications }
+    private var ready: Bool {
+        family.problems.isEmpty && family.appIsInApplications && LicenceModel.shared.access.canUseFamily
+    }
 
     var body: some View {
         Section {
@@ -99,6 +151,8 @@ private struct SetupSections: View {
         }
 
         AccountsSection(family: family, title: "Accounts")
+
+        LicenceSection(family: family, licensing: LicenceModel.shared)
 
         Section("Before you lock") {
             CheckRow(ok: family.appIsInApplications,
@@ -231,6 +285,7 @@ private struct LockedSections: View {
                     .disabled(family.working)
             }
         }
+        LicenceSection(family: family, licensing: LicenceModel.shared)
         if let discarded = family.discardNotice {
             Section {
                 Label(discarded, systemImage: "exclamationmark.triangle.fill")
@@ -269,12 +324,18 @@ private struct UnlockedSections: View {
         Section {
             StateRow(symbol: "lock.open.fill",
                      title: "Unlocked by \(family.unlockedBy ?? "an administrator")",
-                     note: family.hasUnsavedChanges ? "You have unsaved changes." : "Changes apply when you lock.",
+                     note: family.changesNeedLicence ? "This copy has no licence, so these changes can't be saved."
+                         : family.hasUnsavedChanges ? "You have unsaved changes." : "Changes apply when you lock.",
                      info: "Closing Settings, or 15 minutes passing, locks again and throws away unsaved changes.",
                      working: family.working) {
-                Button(family.hasUnsavedChanges ? "Save and Lock…" : "Lock") { Task { await family.lock() } }
-                    .contentTransition(.interpolate)
-                    .disabled(family.working)
+                if family.changesNeedLicence {
+                    Button("Lock Without Saving") { family.lockDiscarding() }
+                        .disabled(family.working)
+                } else {
+                    Button(family.hasUnsavedChanges ? "Save and Lock…" : "Lock") { Task { await family.lock() } }
+                        .contentTransition(.interpolate)
+                        .disabled(family.working)
+                }
             }
             if family.hasNewNotes {
                 LabeledContent {
@@ -287,6 +348,8 @@ private struct UnlockedSections: View {
                 .transition(Style.row)
             }
         }
+
+        LicenceSection(family: family, licensing: LicenceModel.shared)
 
         if let policy = family.policy {
             ForEach(orderedAccounts(policy), id: \.self) { name in
@@ -406,8 +469,13 @@ struct LockBar: View {
     var body: some View {
         HStack(spacing: Style.Space.m) {
             IconButton(symbol: family.isUnlocked ? "lock.open.fill" : "lock.fill",
-                       help: family.isUnlocked ? (family.hasUnsavedChanges ? "Save and lock" : "Lock") : "Unlock") {
-                Task { family.isUnlocked ? await family.lock() : await family.unlock() }
+                       help: family.isUnlocked ? (family.changesNeedLicence ? "Lock without saving"
+                           : family.hasUnsavedChanges ? "Save and lock" : "Lock") : "Unlock") {
+                if family.isUnlocked && family.changesNeedLicence {
+                    family.lockDiscarding()
+                } else {
+                    Task { family.isUnlocked ? await family.lock() : await family.unlock() }
+                }
             }
             .contentTransition(.symbolEffect(.replace))
             .disabled(family.working)
@@ -438,6 +506,9 @@ struct LockBar: View {
 
     private var message: String {
         if !family.isUnlocked { return "Locked by a parent. Click the lock to make changes." }
+        if family.changesNeedLicence {
+            return "This copy has no licence, so changes can't be saved. Click the lock to lock without saving."
+        }
         return family.hasUnsavedChanges ? "Click the lock to save your changes." : "Click the lock to lock again."
     }
 }

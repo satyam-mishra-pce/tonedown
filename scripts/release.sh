@@ -11,6 +11,13 @@
 #   NOTARY_PROFILE=tonedown scripts/release.sh --check   # only check what's needed
 #   SKIP_NOTARIZE=1 scripts/release.sh                   # Developer ID build, not notarized
 #   NO_UPDATES=1 ...                                     # allow a copy with no update feed
+#   ALLOW_TEST_LICENCES=1 ...                            # allow Dodo test-mode licence keys
+#   DEVELOPER_BUILD=1 ...                                # the free developer build, see below
+#
+# DEVELOPER_BUILD=1 makes the developer build: no licence settings, so it
+# filters without a key and has no Family setup. It gets its own names and its
+# own update feed (dist/developer/, served from <download URL>/developer/), so
+# Sparkle never updates a developer build into the paid one, or back.
 #
 # The update feed and download URLs come from release.conf, or from
 # environment variables with the same names. The version comes from
@@ -39,10 +46,28 @@ fail() { echo "MISSING: $1" >&2; problems=$((problems + 1)); }
 env_feed="${TONEDOWN_FEED_URL-}"
 env_download="${TONEDOWN_DOWNLOAD_URL-}"
 env_account="${TONEDOWN_SPARKLE_ACCOUNT-}"
+env_licence_api="${TONEDOWN_LICENCE_API-}"
+env_licence_product="${TONEDOWN_LICENCE_PRODUCT-}"
+env_buy="${TONEDOWN_BUY_URL-}"
 source release.conf
+LICENCE_API="${env_licence_api:-${TONEDOWN_LICENCE_API:-}}"
+LICENCE_API="${LICENCE_API%/}"
+LICENCE_PRODUCT="${env_licence_product:-${TONEDOWN_LICENCE_PRODUCT:-}}"
+BUY_URL="${env_buy:-${TONEDOWN_BUY_URL:-}}"
 FEED_URL="${env_feed:-$TONEDOWN_FEED_URL}"
 DOWNLOAD_URL="${env_download:-$TONEDOWN_DOWNLOAD_URL}"
 DOWNLOAD_URL="${DOWNLOAD_URL%/}"
+NAME=ToneDown
+if [ "${DEVELOPER_BUILD:-0}" = 1 ]; then
+  LICENCE_API="" LICENCE_PRODUCT="" BUY_URL=""
+  NAME=ToneDown-Developer
+  UPDATES=$DIST/developer
+  APP=build/release-developer/ToneDown.app
+  if [ -n "$FEED_URL" ]; then
+    DOWNLOAD_URL="$DOWNLOAD_URL/developer"
+    FEED_URL="$DOWNLOAD_URL/appcast.xml"
+  fi
+fi
 export TONEDOWN_SPARKLE_ACCOUNT="${env_account:-$TONEDOWN_SPARKLE_ACCOUNT}"
 
 # 1. Developer ID certificate.
@@ -134,6 +159,24 @@ EOF
   fi
 fi
 
+# Licences (release.conf). Empty makes this release a developer build, without Family setup.
+if [ -n "$LICENCE_API$LICENCE_PRODUCT$BUY_URL" ]; then
+  case "$LICENCE_API" in https://?*) ;; *) fail "TONEDOWN_LICENCE_API must be an https address (it is \"$LICENCE_API\")." ;; esac
+  [ -n "$LICENCE_PRODUCT" ] || fail "TONEDOWN_LICENCE_PRODUCT, the Dodo product ID licence keys belong to."
+  case "$BUY_URL" in https://?*) ;; *) fail "TONEDOWN_BUY_URL must be an https address (it is \"$BUY_URL\")." ;; esac
+  case "$LICENCE_API$BUY_URL" in
+  *://test.*)
+    if [ "${ALLOW_TEST_LICENCES:-0}" != 1 ]; then
+      fail "live Dodo Payments settings. release.conf points at test mode, where only test purchases make keys."
+      cat >&2 <<'EOF'
+  Once the Dodo account is verified, create the ToneDown product in live mode and
+  set TONEDOWN_LICENCE_API=https://live.dodopayments.com, its product ID and its
+  checkout link in release.conf. For a test build, run with ALLOW_TEST_LICENCES=1.
+EOF
+    fi ;;
+  esac
+fi
+
 if [ "$problems" -gt 0 ]; then
   echo "Release not started: $problems thing(s) missing, listed above." >&2
   exit 1
@@ -146,11 +189,17 @@ if [ -n "$FEED_URL" ]; then
 else
   echo "Update feed: none (NO_UPDATES=1). This copy will never check for updates."
 fi
+if [ -n "$LICENCE_API" ]; then
+  echo "Licences: $LICENCE_API, product $LICENCE_PRODUCT"
+else
+  echo "Licences: none. This is the developer build, without Family setup."
+fi
 [ "$CHECK_ONLY" = 1 ] && { echo "Everything needed for a release is in place."; exit 0; }
 
 # 4. Build and sign (driver, bridge, Sparkle, app; hardened runtime and secure
 # timestamp). UPDATE_FEED_URL comes from release.conf here, never from outside.
-SIGN_IDENTITY="$IDENTITY" APP_PATH="$APP" UPDATE_FEED_URL="$FEED_URL" ./scripts/build-app.sh
+SIGN_IDENTITY="$IDENTITY" APP_PATH="$APP" UPDATE_FEED_URL="$FEED_URL" \
+  LICENCE_API="$LICENCE_API" LICENCE_PRODUCT="$LICENCE_PRODUCT" BUY_URL="$BUY_URL" ./scripts/build-app.sh
 
 # 5. Check the signatures before uploading anything.
 codesign --verify --deep --strict --verbose=2 "$APP"
@@ -173,10 +222,15 @@ if [ "$built_feed" != "$FEED_URL" ]; then
   echo "error: the app's SUFeedURL is \"$built_feed\", expected \"$FEED_URL\"." >&2
   exit 1
 fi
+built_licence=$(/usr/libexec/PlistBuddy -c "Print :TDLicenceAPI" "$APP/Contents/Info.plist" 2>/dev/null || true)
+if [ "$built_licence" != "$LICENCE_API" ]; then
+  echo "error: the app's TDLicenceAPI is \"$built_licence\", expected \"$LICENCE_API\"." >&2
+  exit 1
+fi
 
 mkdir -p "$DIST" "$UPDATES"
-ZIP="$UPDATES/ToneDown-$VERSION.zip"
-DMG="$DIST/ToneDown-$VERSION.dmg"
+ZIP="$UPDATES/$NAME-$VERSION.zip"
+DMG="$DIST/$NAME-$VERSION.dmg"
 
 # Uploads a file to Apple's notary service and waits for the verdict.
 notarize() {
@@ -201,7 +255,7 @@ notarize() {
 
 if [ "${SKIP_NOTARIZE:-0}" != 1 ]; then
   # 6. Notarize the app. Apple can't staple a zip, so upload one and staple the app.
-  UPLOAD="$DIST/ToneDown-$VERSION-$BUILD-upload.zip"
+  UPLOAD="$DIST/$NAME-$VERSION-$BUILD-upload.zip"
   ditto -c -k --sequesterRsrc --keepParent "$APP" "$UPLOAD"
   notarize "$UPLOAD"
   rm -f "$UPLOAD"

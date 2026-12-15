@@ -196,7 +196,7 @@
       "name": "Delay Line Stage",
       "kind": "custom",
       "refersTo": "raised-tile",
-      "description": "Signature waveform stage showing listening, marking, and playing heads.",
+      "description": "Signature waveform stage showing the 0.2 second head start between the listening and playing heads, with words marked coral as they are named and replaced by beeps at the play head.",
       "html": "<figure class=\"ds-stage\"><div class=\"ds-wave\" aria-label=\"Delay line illustration\"></div><figcaption>2 s head start</figcaption></figure>",
       "css": ".ds-stage { padding:16px; border-radius:32px; background:#161617; color:#f5f5f7; } .ds-wave { height:150px; border-radius:20px; background:linear-gradient(90deg,transparent 0 39%,rgb(255 255 255 / .06) 39% 96%,transparent 96%); position:relative; } .ds-wave::after { content:''; position:absolute; left:40%; top:18px; bottom:18px; width:3px; border-radius:2px; background:#f5f5f7; box-shadow:calc(56vw - 100%) 0 0 #f5f5f7; } .ds-stage figcaption { margin-top:10px; color:#86868b; font:500 13px Geist,-apple-system,sans-serif; }"
     },
@@ -211,7 +211,7 @@
   ],
   "narrative": {
     "northStar": "The Head Start",
-    "overview": "ToneDown's public website is a visual system for the public website in `site/`, not the native macOS app UI. It treats the product's 2-second delay as a visible advantage: sound is flowing, words are being read and marked, and only then do they reach the listener. The page uses Apple product-page grammar\u2014large, tightly set display type, quiet explanatory copy, pill actions, and alternating theatre-black and paper-light chapters\u2014while remaining materially borderless.\n\nDepth is communicated by fill, not outlines. Raised charcoal or white surfaces sit inside larger fields, with a single signal color reserved for caught words, beeps, selected states, and the \"on\" state. Interaction arrives by un-blurring: the authored motion vocabulary combines blur, translation, opacity, and one exponential ease-out curve.",
+    "overview": "ToneDown's public website is a visual system for the public website in `site/`, not the native macOS app UI. It treats the product's 0.2 second delay as a visible advantage: sound is flowing, words are being read and marked, and only then do they reach the listener. The page uses Apple product-page grammar—large, tightly set display type, quiet explanatory copy, pill actions, and alternating theatre-black and paper-light chapters—while remaining materially borderless.\n\nDepth is communicated by fill, not outlines. Raised charcoal or white surfaces sit inside larger fields, with a single signal color reserved for caught words, beeps, selected states, and the \"on\" state. Interaction arrives by un-blurring: the authored motion vocabulary combines blur, translation, opacity, and one exponential ease-out curve.",
     "keyCharacteristics": [
       "Apple-like, high-contrast display hierarchy with quiet supporting copy.",
       "Black/white tonal chapters and rounded fill-based surfaces.",
@@ -243,17 +243,19 @@
     "dos": [
       "Do use the neutral black/white chapter rhythm and charcoal/light raised fills to establish depth.",
       "Do reserve `#ff6b57` for caught words, beeps, active states, and the swear-jar amount.",
-      "Do make the 2-second delay visible through a waveform, heads, marked spans, and honest explanatory copy.",
+      "Do make the 0.2 second delay visible through a waveform, heads, marked spans, and honest explanatory copy.",
       "Do preserve the 1200px maximum, fluid gutters, generous chapter spacing, and responsive single-column collapse.",
       "Do use rounded pills and concentric radii; use the one 2px focus outline for keyboard visibility.",
-      "Do let motion arrive by un-blurring with the shared cubic-bezier ease and respect reduced-motion preferences."
+      "Do let motion arrive by un-blurring with the shared cubic-bezier ease and respect reduced-motion preferences.",
+      "Do keep every box stable after first paint: reserve room for swapped text, size controls for their longest label, and move slider visuals by transform."
     ],
     "donts": [
       "Don't add borders, hairlines, decorative rings, gradients in text, or generic outlined-card treatments.",
       "Don't spread coral across headings, backgrounds, or decoration; it is the intervention signal.",
       "Don't hide the delay, missed words, English-only scope, or on-device privacy claims behind marketing ornament.",
       "Don't replace the scroll-scrubbed delay line with a screenshot, generic hero metric, or a grid of icon feature cards.",
-      "Don't use unmasked profanity in demonstrations; the website keeps listed words masked."
+      "Don't use unmasked profanity in demonstrations; the website keeps listed words masked.",
+      "Don't animate the swear jar or drop coins into it. That was tried and looked cheap; the jar is a still render."
     ]
   }
 }

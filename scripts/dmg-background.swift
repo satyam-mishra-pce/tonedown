@@ -17,7 +17,7 @@ let captionBaseline: CGFloat = 76
 
 // Light, because Finder draws the icon names in black on a background
 // picture even in dark mode. Porcelain like the icon's quote marks, with
-// its coral (site/styles.css --beep) and graphite.
+// its coral (the website's styles.css --beep) and graphite.
 let top = CGColor(srgbRed: 0.988, green: 0.988, blue: 0.984, alpha: 1)
 let bottom = CGColor(srgbRed: 0.937, green: 0.937, blue: 0.945, alpha: 1)
 let coral = CGColor(srgbRed: 1, green: 0.42, blue: 0.341, alpha: 1)

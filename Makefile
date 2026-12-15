@@ -1,10 +1,13 @@
-.PHONY: app release release-check bump test-update run test e2e corpus snapshots driver driver-install browser-host clean
+.PHONY: app release release-developer release-check bump test-update run test e2e corpus snapshots driver driver-install browser-host clean
 
 app:            ## Build and sign build/ToneDown.app
 	./scripts/build-app.sh
 
 release:        ## Developer ID DMG, update zip and appcast, notarized and stapled, to dist/ (needs NOTARY_PROFILE)
 	./scripts/release.sh
+
+release-developer: ## The free developer build (no licence, no Family setup), with its own update feed, to dist/
+	DEVELOPER_BUILD=1 ./scripts/release.sh
 
 release-check:  ## Say what a release still needs (certificate, notary credentials, update feed, Sparkle key)
 	./scripts/release.sh --check

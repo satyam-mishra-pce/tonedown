@@ -78,6 +78,7 @@ enum LogSaver {
                       : "not installed"))
         facts.append(("Video sync", model.syncStatusText))
         facts.append(("Family setup", familyText(family)))
+        facts.append(("Licence", licenceText(LicenceModel.shared)))
         facts.append(("Browsers", "\(model.browserConnections) connected"
                       + (model.settings.browserExtension ? ", \(model.browserVideos.count) videos" : "")))
         facts.append(("Updates", Updater.shared.isRunning
@@ -102,6 +103,16 @@ enum LogSaver {
             : family.isUnlocked ? "this account is locked, unlocked by an administrator now"
             : "this account is locked"
         return "\(policy); \(account)"
+    }
+
+    /// The licence state, never the key.
+    private static func licenceText(_ licensing: LicenceModel) -> String {
+        let mode = licensing.config.map { $0.isTestMode ? " (Dodo test mode)" : "" } ?? ""
+        return switch licensing.access {
+        case .developer: "developer build, Family setup locked"
+        case .locked: "no licence entered" + mode
+        case .licensed: "licensed" + mode
+        }
     }
 }
 

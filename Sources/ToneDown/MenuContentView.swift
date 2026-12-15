@@ -23,6 +23,8 @@ struct MenuContentView: View {
                 switch model.phase {
                 case .off:
                     OffCard()
+                case .needsLicence:
+                    LicenceCard()
                 case .needsPermission:
                     if family.isLockedAccount {
                         AskAParentCard(model: model)
@@ -301,6 +303,32 @@ private struct PermissionCard: View {
                     .buttonStyle(.glassProminent)
                     .tint(Color.bleep)
                     .hoverLift(1.04)
+            }
+        }
+    }
+}
+
+/// The official download before its licence key is entered.
+private struct LicenceCard: View {
+    @Environment(\.openWindow) private var openWindow
+    private let licensing = LicenceModel.shared
+
+    var body: some View {
+        ActionCard(symbol: "key", tint: .orange, title: "Enter your licence key",
+                   note: "It's in your receipt email. ToneDown starts as soon as it's in.") {
+            HStack(spacing: Style.Space.s) {
+                Button("Enter Licence\u{2026}") {
+                    NSApp.activate()
+                    openWindow(id: LicenceModel.windowID)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(Color.bleep)
+                .hoverLift(1.04)
+                if licensing.buyURL != nil {
+                    Button("Buy") { licensing.buy() }
+                        .buttonStyle(.glass)
+                        .hoverLift(1.04)
+                }
             }
         }
     }

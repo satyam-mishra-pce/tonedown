@@ -11,6 +11,11 @@
 #   APP_VERSION, APP_BUILD, BUNDLE_ID
 #                     override CFBundleShortVersionString, CFBundleVersion and
 #                     CFBundleIdentifier in the built copy only
+#   LICENCE_API, LICENCE_PRODUCT, BUY_URL
+#                     the licence settings (release.conf). With them the copy
+#                     is the paid download, locked until a key is entered.
+#                     Without them it's a developer build: no licence, and no
+#                     Family setup.
 # The default keeps one identity across rebuilds, so macOS keeps the System
 # Audio Recording permission (ad-hoc signatures change every build, which makes
 # macOS ask again). Identity and codesign flags come from scripts/signing.sh.
@@ -38,6 +43,11 @@ plist() { /usr/libexec/PlistBuddy -c "$1" "$APP/Contents/Info.plist"; }
 [ -n "${BUNDLE_ID:-}" ] && plist "Set :CFBundleIdentifier $BUNDLE_ID"
 if [ -n "${UPDATE_FEED_URL:-}" ]; then
   plist "Add :SUFeedURL string $UPDATE_FEED_URL"
+fi
+if [ -n "${LICENCE_API:-}" ] && [ -n "${LICENCE_PRODUCT:-}" ]; then
+  plist "Add :TDLicenceAPI string $LICENCE_API"
+  plist "Add :TDLicenceProduct string $LICENCE_PRODUCT"
+  [ -n "${BUY_URL:-}" ] && plist "Add :TDBuyURL string $BUY_URL"
 fi
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # The sync driver ships inside the app; Settings installs it into /Library/Audio/Plug-Ins/HAL.

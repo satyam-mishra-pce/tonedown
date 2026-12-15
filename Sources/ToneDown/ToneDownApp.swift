@@ -50,6 +50,14 @@ struct ToneDownApp: App {
                                    ? .suppressed : .presented)
         .restorationBehavior(.disabled)
 
+        Window("ToneDown Licence", id: LicenceModel.windowID) {
+            LicenceView(licensing: LicenceModel.shared)
+        }
+        .windowResizability(.contentSize)
+        .windowStyle(.hiddenTitleBar)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
+
         Settings {
             SettingsView(model: model)
         }

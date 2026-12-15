@@ -18,8 +18,11 @@ enum Snapshot {
     static func run(model: AppModel, into directory: String) {
         try? FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
         directoryPath = directory
-        // Snapshots always start from the default settings.
+        // Snapshots always start from the default settings, in a licensed
+        // copy. renderLicence shows the other two kinds.
         model.settings = ToneDownSettings()
+        LicenceModel.shared.preview(.licensed(StoredLicence(key: "4F2A-9C1E-77B0-YZIb", instanceID: "lki_preview",
+                                                            activated: Date())))
         model.loadPreviewData()
         Updater.previewVersion = "1.0 (1)"
         let sample = (captions: model.captions, events: model.events)
@@ -160,6 +163,50 @@ enum Snapshot {
         model.previewPhase(.needsPermission)
         family.preview(policy: policy, locked: true, unlockedBy: nil, accounts: accounts)
         shot("menu-ask-parent") { MenuContentView(model: model) }
+        family.preview(policy: nil, locked: false, unlockedBy: nil, accounts: accounts)
+        model.previewPhase(.running)
+
+        renderLicence(model: model, accounts: accounts, policy: policy, changed: changed)
+    }
+
+    /// The three kinds of copy: the official download before and after its
+    /// key, and a build from source.
+    private static func renderLicence(model: AppModel, accounts: [MacAccount], policy: FamilyPolicy,
+                                      changed: ToneDownSettings) {
+        let family = FamilyModel.shared
+        let licensing = LicenceModel.shared
+        let licence = StoredLicence(key: "4F2A-9C1E-77B0-YZIb", instanceID: "lki_preview", activated: Date())
+        family.preview(policy: nil, locked: false, unlockedBy: nil, accounts: accounts, chosen: ["alex"])
+
+        // Locked: the official download, no key yet.
+        licensing.preview(.locked)
+        model.previewPhase(.needsLicence)
+        shot("menu-needs-licence") { MenuContentView(model: model) }
+        model.previewPhase(.off)
+        model.previewSync(.off, driverInstalled: false)
+        shot("welcome-needs-licence") { WelcomeView(model: model) }
+        model.previewSync(.active)
+        model.previewPhase(.running)
+        shot("settings-general-needs-licence") { SettingsTabPreview(model: model, tab: .general, height: 820) }
+        shot("family-setup-needs-licence") { SettingsTabPreview(model: model, tab: .family, height: 1000) }
+        shot("licence-window") { LicenceView(licensing: licensing, key: "") }
+        licensing.preview(.locked, error: LicenceAPI.Failure.notFound.message)
+        shot("licence-window-error") { LicenceView(licensing: licensing, key: "4F2A-9C1E-77B0-YZIB") }
+        licensing.preview(.locked, activating: true)
+        shot("licence-window-checking") { LicenceView(licensing: licensing, key: "4F2A-9C1E-77B0-YZIb") }
+
+        // Licensed.
+        licensing.preview(.licensed(licence))
+        shot("settings-general-licensed") { SettingsTabPreview(model: model, tab: .general, height: 820) }
+
+        // A build from source.
+        licensing.preview(.developer)
+        shot("settings-general-developer") { SettingsTabPreview(model: model, tab: .general, height: 820) }
+        shot("family-setup-developer") { SettingsTabPreview(model: model, tab: .family, height: 1000) }
+        family.preview(policy: policy, locked: false, unlockedBy: "sam", accounts: accounts, pending: changed)
+        shot("family-unsaved-developer") { SettingsTabPreview(model: model, tab: .family, height: 760) }
+
+        licensing.preview(.licensed(licence))
         family.preview(policy: nil, locked: false, unlockedBy: nil, accounts: accounts)
     }
 

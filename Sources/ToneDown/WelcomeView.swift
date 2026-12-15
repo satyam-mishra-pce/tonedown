@@ -5,7 +5,9 @@ struct WelcomeView: View {
     static let windowID = "welcome"
 
     @Bindable var model: AppModel
+    @Bindable private var licensing = LicenceModel.shared
     @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.openWindow) private var openWindow
     @State private var checkingModel = false
     /// Flips on first show, so the heading and steps settle in one by one.
     @State private var shown = false
@@ -28,6 +30,22 @@ struct WelcomeView: View {
 
             GlassEffectContainer {
                 VStack(spacing: 0) {
+                    if licensing.access.isSold && !FamilyModel.shared.isLockedAccount {
+                        Step(done: licensing.access.licence != nil,
+                             title: "Licence",
+                             note: licensing.access.licence.map { "Key ending \($0.ending)." }
+                                 ?? "Enter the key from your receipt email.") {
+                            Button("Enter\u{2026}") {
+                                NSApp.activate()
+                                openWindow(id: LicenceModel.windowID)
+                            }
+                            .buttonStyle(.glassProminent)
+                            .tint(Color.bleep)
+                            .transition(Style.swap)
+                        }
+                        .entrance(shown, order: 3)
+                        Divider()
+                    }
                     Step(done: model.permission == .authorized,
                          title: "System Audio Recording",
                          note: model.permission == .denied ? "Turn it on in System Settings." : "Lets ToneDown hear your Mac.") {
@@ -112,7 +130,7 @@ struct WelcomeView: View {
                 .controlSize(.large)
                 .hoverLift(1.03)
                 .keyboardShortcut(.defaultAction)
-                .disabled(model.permission == .denied)
+                .disabled(model.permission == .denied || !licensing.allowsFiltering)
             }
             .entrance(shown, order: 7)
         }
@@ -127,6 +145,7 @@ struct WelcomeView: View {
         .animation(Style.motion, value: model.installingDriver)
         .animation(Style.motion, value: model.driverError)
         .animation(Style.quick, value: model.isOn)
+        .animation(Style.motion, value: licensing.access)
         .onAppear {
             model.refreshPermission()
             shown = true

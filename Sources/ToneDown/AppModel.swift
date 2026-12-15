@@ -10,6 +10,8 @@ import ToneDownKit
 final class AppModel {
     enum Phase: Equatable {
         case off
+        /// The official download without a licence key yet.
+        case needsLicence
         case needsPermission
         case downloadingModel(Double)
         case starting
@@ -20,6 +22,7 @@ final class AppModel {
         var logText: String {
             switch self {
             case .off: "off"
+            case .needsLicence: "needs a licence key"
             case .needsPermission: "needs System Audio Recording permission"
             case .downloadingModel: "downloading the speech model"
             case .starting: "starting"
@@ -327,6 +330,13 @@ final class AppModel {
         wantsFiltering = true
         lastError = nil
 
+        // The official download filters once its licence is entered.
+        // LicenceModel.activate calls this again then.
+        guard LicenceModel.shared.allowsFiltering else {
+            engine.stop()
+            phase = .needsLicence
+            return
+        }
         guard await ensurePermission() else { return }
         guard await ensureModel() else { return }
         guard wantsFiltering else { return }
@@ -769,6 +779,7 @@ final class AppModel {
         if pausedForOtherSession { return "Paused while another account uses the Mac" }
         return switch phase {
         case .off: "Off · audio plays normally"
+        case .needsLicence: "Needs a licence key"
         case .needsPermission: "Needs permission"
         case .downloadingModel(let p): "Downloading model… \(Int(p * 100))%"
         case .starting: "Starting…"

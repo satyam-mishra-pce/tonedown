@@ -650,6 +650,7 @@ case "playing":
 case "lookup": await lookupCommand(options)
 case "tabs": await tabsCommand(options)
 case "family-script": familyScript(Array(CommandLine.arguments.dropFirst(2)))
+case "licence": await licenceCommand(Array(CommandLine.arguments.dropFirst(2)))
 default:
     print("""
     usage:

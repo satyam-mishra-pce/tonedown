@@ -28,18 +28,29 @@ public struct FamilyPolicy: Codable, Equatable, Sendable {
     /// The administrator who approved the last save, as far as ToneDown
     /// knows (macOS doesn't always say who it was).
     public var changedBy: String
+    /// The licence, so every locked account on this Mac runs as licensed
+    /// (see FamilyLicence).
+    public var licence: StoredLicence?
 
     public init(accounts: [String], settings: ToneDownSettings, expectsDriver: Bool,
-                seen: [String: UInt64] = [:], changed: Date = Date(), changedBy: String) {
+                seen: [String: UInt64] = [:], changed: Date = Date(), changedBy: String,
+                licence: StoredLicence? = nil) {
         self.accounts = accounts
         self.settings = settings
         self.expectsDriver = expectsDriver
         self.seen = seen
         self.changed = changed
         self.changedBy = changedBy
+        self.licence = licence
     }
 
     public func locks(_ account: String) -> Bool { accounts.contains(account) }
+
+    /// Saving `next` over this policy changes what's locked or how, which
+    /// needs a licence. Marking notes as read and adding a licence don't.
+    public func changesLock(_ next: FamilyPolicy) -> Bool {
+        next.accounts.sorted() != accounts.sorted() || next.settings != settings
+    }
 
     /// The policy to save after a parent's unlock, or nil when nothing
     /// changed and the Lock button should lock without asking.
@@ -48,14 +59,17 @@ public struct FamilyPolicy: Codable, Equatable, Sendable {
     ///   - settings: the locked settings as they are now, nil if unchanged.
     ///   - recordLengths: each account's record length as the parent saw it.
     ///   - markRead: the parent asked to mark the notes as read.
+    ///   - licence: a licence entered since the last save, nil to keep the
+    ///     saved one.
     ///
     /// Reading the notes isn't a change by itself. They're marked as read
     /// with any save, or on their own when the parent asks.
     public func edited(accounts: [String], settings: ToneDownSettings?, recordLengths: [String: UInt64],
-                       markRead: Bool) -> FamilyPolicy? {
+                       markRead: Bool, licence: StoredLicence? = nil) -> FamilyPolicy? {
         var next = self
         next.accounts = accounts.sorted()
         if let settings { next.settings = settings }
+        if let licence { next.licence = licence }
         var seen = self.seen
         for name in Set(self.accounts).union(next.accounts) {
             if let length = recordLengths[name] { seen[name] = length }

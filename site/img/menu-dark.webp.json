@@ -1,4 +1,0 @@
-{
-  "prompt": "Origin: pre-existing product screenshot, not generated. Rendered by the ToneDown app itself in its design-review snapshot mode (ToneDown --snapshot build/snapshots, Sources/ToneDown/Snapshot.swift) from build/snapshots/menu-running-dark.png, using the app's built-in sample data (AppModel.loadPreviewData), then converted to WebP with cwebp -q 90. Shown on the site labeled as sample data.",
-  "createdAt": "2026-12-12T21:25:39.000Z"
-}
