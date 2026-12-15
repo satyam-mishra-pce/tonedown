@@ -21,7 +21,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>2</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -32,10 +32,10 @@
 	<string>ToneDown asks your browser or music app what is playing, so it can look up the captions or lyrics and bleep words before they are said.</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>ToneDown listens to the sound your Mac plays and bleeps swearing before you hear it. Speech recognition runs on this Mac. ToneDown never records or sends audio anywhere.</string>
-	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>ToneDown uses on-device speech recognition to find swear words in the audio your Mac plays.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>ToneDown</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>ToneDown uses on-device speech recognition to find swear words in the audio your Mac plays.</string>
 	<key>NSSupportsAutomaticTermination</key>
 	<false/>
 	<key>NSSupportsSuddenTermination</key>
