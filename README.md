@@ -219,7 +219,7 @@ You need these first. Run `make release-check` at any time to see which ones are
 3. Where updates are hosted, in `release.conf`: `TONEDOWN_FEED_URL` for the appcast and `TONEDOWN_DOWNLOAD_URL` for the folder the zips go in, both https. Environment variables with the same names override the file. Hosting isn't decided yet, so both are empty, and `release.sh` stops unless you run it with `NO_UPDATES=1`. That builds a copy that has no feed and never checks for updates.
 4. The Sparkle EdDSA private key in the login keychain, under the account `tonedown` (see [Updates](#updates)).
 5. A build number higher than the last release's. Run `scripts/bump-version.sh 1.1` to set the version to 1.1 and raise the build number by one, or `scripts/bump-version.sh` to raise only the build number, and commit the change.
-6. The licence settings in `release.conf`: `TONEDOWN_LICENCE_API`, `TONEDOWN_LICENCE_PRODUCT` and `TONEDOWN_BUY_URL` (see [Licence](#licence)). They point at Dodo's test mode until the Dodo account is verified, and `release.sh` refuses test mode unless you run it with `ALLOW_TEST_LICENCES=1`. Leave all three empty and the release runs as a developer build, without Family setup.
+6. The licence settings in `release.conf`: `TONEDOWN_LICENCE_API`, `TONEDOWN_LICENCE_PRODUCT` and `TONEDOWN_BUY_URL` (see [Licence](#licence)). They point at Dodo's live mode, and `release.sh` refuses test mode unless you run it with `ALLOW_TEST_LICENCES=1`. Leave all three empty and the release runs as a developer build, without Family setup.
 
 Then release:
 
